@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { parsePhotoListString, parsePhotosFromRecord } from "@/utils/index";
+import {
+  parsePhotoListString,
+  parsePhotosFromRecord,
+} from "@/utils/mediaHelpers";
 
 describe("parsePhotoListString", () => {
   it("strips bracket-wrapped single filename", () => {

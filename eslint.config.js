@@ -54,7 +54,12 @@ export default withNuxt()
   .override("nuxt/typescript/rules", {
     languageOptions: {
       parserOptions: {
-        project: "./tsconfig.json",
+        project: [
+          "./.nuxt/tsconfig.app.json",
+          "./.nuxt/tsconfig.server.json",
+          "./.nuxt/tsconfig.shared.json",
+          "./.nuxt/tsconfig.node.json",
+        ],
         tsconfigRootDir: ".",
       },
     },
