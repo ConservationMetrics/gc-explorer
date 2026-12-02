@@ -646,6 +646,7 @@ test("config create - selected primary carries into create form", async ({
   configGalleryView,
 }) => {
   await page.goto("/config/new");
+  await page.waitForLoadState("networkidle");
   await page.locator("[data-testid='create-view-type-gallery']").click();
   await page
     .locator("[data-testid='create-primary-select']")
@@ -668,6 +669,7 @@ test("config create - duplicate view warning disables save", async ({
 }) => {
   // The fixture dataset already has a gallery view.
   await page.goto("/config/new");
+  await page.waitForLoadState("networkidle");
   await page.locator("[data-testid='create-view-type-gallery']").click();
   await page
     .locator("[data-testid='create-primary-select']")
