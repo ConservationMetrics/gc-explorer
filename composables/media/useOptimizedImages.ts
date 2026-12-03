@@ -11,33 +11,21 @@ export const useOptimizedImages = () => {
    * Generate optimized URL for gallery images
    */
   const getGalleryImageUrl = (src: string, width?: number, height?: number) => {
-    return img(src, {
-      preset: "gallery",
-      width,
-      height,
-    });
+    return img(src, { width, height }, { preset: "gallery" });
   };
 
   /**
    * Generate optimized URL for logo images
    */
   const getLogoImageUrl = (src: string, width?: number, height?: number) => {
-    return img(src, {
-      preset: "logo",
-      width,
-      height,
-    });
+    return img(src, { width, height }, { preset: "logo" });
   };
 
   /**
    * Generate optimized URL for icon images
    */
   const getIconImageUrl = (src: string, width?: number, height?: number) => {
-    return img(src, {
-      preset: "icon",
-      width,
-      height,
-    });
+    return img(src, { width, height }, { preset: "icon" });
   };
 
   /**
@@ -48,11 +36,7 @@ export const useOptimizedImages = () => {
     width?: number,
     height?: number,
   ) => {
-    return img(src, {
-      preset: "thumbnail",
-      width,
-      height,
-    });
+    return img(src, { width, height }, { preset: "thumbnail" });
   };
 
   /**
@@ -65,10 +49,8 @@ export const useOptimizedImages = () => {
   ) => {
     return img.getSizes(src, {
       sizes,
-      modifiers: {
-        preset: "gallery",
-        ...modifiers,
-      },
+      preset: "gallery",
+      modifiers,
     });
   };
 

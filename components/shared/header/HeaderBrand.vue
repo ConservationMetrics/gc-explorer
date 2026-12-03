@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { withBase } from "ufo";
-
-const logoSrc = withBase("/gcexplorer.png", useRuntimeConfig().app.baseURL);
+const logoSrc = `${useRuntimeConfig().app.baseURL.replace(/\/+$/, "")}/gcexplorer.png`;
 </script>
 
 <template>

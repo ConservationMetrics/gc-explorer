@@ -1,8 +1,9 @@
 import { defineNuxtConfig } from "nuxt/config";
 
 import { readBuildIdentity } from "./server/buildIdentity";
+import { viewTypes } from "./types";
 
-export const viewTypes = ["alerts", "map", "gallery"] as const;
+export { viewTypes };
 
 const buildIdentity = readBuildIdentity();
 
@@ -22,6 +23,30 @@ export default defineNuxtConfig({
         { name: "format-detection", content: "telephone=no" },
       ],
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+    },
+  },
+
+  // Preserve Nuxt 3 TypeScript indexing behavior; Nuxt 4 defaults this to true.
+  typescript: {
+    tsConfig: {
+      compilerOptions: {
+        noUncheckedIndexedAccess: false,
+      },
+    },
+    nodeTsConfig: {
+      compilerOptions: {
+        noUncheckedIndexedAccess: false,
+      },
+    },
+    sharedTsConfig: {
+      compilerOptions: {
+        noUncheckedIndexedAccess: false,
+      },
+    },
+    serverTsConfig: {
+      compilerOptions: {
+        noUncheckedIndexedAccess: false,
+      },
     },
   },
 
@@ -124,7 +149,6 @@ export default defineNuxtConfig({
       redirectOn: "all",
     },
     strategy: "no_prefix",
-    skipSettingLocaleOnNavigate: true, // persists locale when route changes
   },
 
   runtimeConfig: {

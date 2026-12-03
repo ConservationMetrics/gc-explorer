@@ -41,14 +41,3 @@ export const CONFIG_LIMITS = {
   /** @type {number} Maximum length for view description */
   VIEW_DESCRIPTION: 500,
 } as const;
-
-export {
-  filterByMediaTypes,
-  getFilePathsWithExtension,
-  getMediaTypeFilterOptions,
-  getMediaTypesForEntry,
-  parsePhotoListString,
-  parsePhotosFromRecord,
-} from "./mediaHelpers";
-
-export type { GalleryMediaType, MediaTypeFilterValue } from "@/types";

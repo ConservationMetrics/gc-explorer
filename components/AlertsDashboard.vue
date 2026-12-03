@@ -62,7 +62,7 @@ import {
   isPolygonal,
   setAlertMapLayerGroupVisibility,
 } from "@/utils/alertMapLayers";
-import { parsePhotosFromRecord } from "@/utils/index";
+import { parsePhotosFromRecord } from "@/utils/mediaHelpers";
 
 import type { Layer, MapMouseEvent } from "mapbox-gl";
 import type {

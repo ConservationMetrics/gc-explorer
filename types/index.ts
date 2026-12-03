@@ -14,10 +14,10 @@ import type {
   Map as MapboxMap,
   StyleSpecification,
 } from "mapbox-gl";
-import type { viewTypes } from "../nuxt.config";
+export const viewTypes = ["alerts", "map", "gallery"] as const;
 
 export type ViewType = (typeof viewTypes)[number];
-// Reused for props/signatures; runtime list lives in nuxt.config appConfig.viewTypes.
+// Reused for props/signatures; runtime list is also exposed via nuxt.config appConfig.viewTypes.
 
 /**
  * Geometry type names allowed on warehouse rows (`g__type`) for this app’s map

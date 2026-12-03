@@ -17,7 +17,7 @@ import { bbox } from "@turf/bbox";
 import { lineString } from "@turf/helpers";
 import { length } from "@turf/length";
 
-import { getFilePathsWithExtension } from "@/utils";
+import { getFilePathsWithExtension } from "@/utils/mediaHelpers";
 import {
   attachMapCameraQuerySync,
   getInitialMapCamera,

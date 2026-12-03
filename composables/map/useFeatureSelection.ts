@@ -14,7 +14,7 @@ import {
   getAlertMapLayersForPeriod,
 } from "@/utils/alertMapLayers";
 import { prepareCoordinatesForSelectedFeature } from "@/utils/mapGLHelpers";
-import { parsePhotosFromRecord } from "@/utils/index";
+import { parsePhotosFromRecord } from "@/utils/mediaHelpers";
 
 export function useFeatureSelection(
   map: Ref<mapboxgl.Map | undefined>,

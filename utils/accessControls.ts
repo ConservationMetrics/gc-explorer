@@ -3,7 +3,7 @@ import type { User, RouteLevelPermission } from "@/types";
 import { Role } from "@/types";
 import { useRuntimeConfig } from "#imports";
 
-import type { Ref } from "vue";
+import { computed, type Ref } from "vue";
 
 /**
  * Validates that a user session exists, unless authStrategy is "none".
