@@ -329,6 +329,8 @@ export type AlertsMetadata = {
 export type AlertsData = {
   mostRecentAlerts: FeatureCollection;
   previousAlerts: FeatureCollection;
+  /** Late arrivals (`RT_` alert IDs) from the proprietary provider. */
+  retroactiveAlerts: FeatureCollection;
 };
 
 export type HaloEntry = {

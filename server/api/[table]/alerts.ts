@@ -112,7 +112,7 @@ export default defineEventHandler(async (event: H3Event) => {
       metadata: AlertsMetadata[];
     };
 
-    const { mostRecentAlerts, previousAlerts } =
+    const { mostRecentAlerts, previousAlerts, retroactiveAlerts } =
       prepareMinimalAlertEntries(mainData);
 
     const minimalAlertOptions = {
@@ -127,6 +127,10 @@ export default defineEventHandler(async (event: H3Event) => {
       ),
       previousAlerts: buildMinimalFeatureCollection(
         previousAlerts,
+        minimalAlertOptions,
+      ),
+      retroactiveAlerts: buildMinimalFeatureCollection(
+        retroactiveAlerts,
         minimalAlertOptions,
       ),
     };

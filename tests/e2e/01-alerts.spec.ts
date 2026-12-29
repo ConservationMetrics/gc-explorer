@@ -210,6 +210,7 @@ test("alerts dashboard - legend can control all alert layer types", async ({
   const alertTests = [
     { name: "Most recent alerts", id: "most-recent-alerts" },
     { name: "Previous alerts", id: "previous-alerts" },
+    { name: "Retroactive alerts", id: "retroactive-alerts" },
   ];
 
   for (const alertType of alertTests) {

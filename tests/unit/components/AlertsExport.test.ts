@@ -56,6 +56,7 @@ for (const format of ["csv", "geojson", "kml"] as const) {
           setup: () => {
             const data = ref<AlertsData>({
               mostRecentAlerts: { type: "FeatureCollection", features: [] },
+              retroactiveAlerts: { type: "FeatureCollection", features: [] },
               previousAlerts: {
                 type: "FeatureCollection",
                 features: ["202401", "202402", "202403"].map((month) => ({

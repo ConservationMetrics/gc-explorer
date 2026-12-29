@@ -403,4 +403,29 @@ describe("FeatureMetadata", () => {
     expect(wrapper.find('[data-testid="detail-minimap"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("3.44, -76.54");
   });
+
+  it.each([
+    ["RT_202608", "Imazon", true, true],
+    ["202608", "Imazon", true, false],
+    ["RT_202608", "Global Forest Watch", true, false],
+    ["RT_202608", "Imazon", false, false],
+  ])(
+    "shows the retroactive badge for %s from %s (alert: %s): %s",
+    (alertID, dataProvider, isAlert, shown) => {
+      const wrapper = mount(FeatureMetadata, {
+        props: {
+          allowedFileExtensions,
+          feature: { alertID, dataProvider },
+          filePaths: [],
+          isAlert,
+          mediaBasePath: "/media",
+        },
+        global: globalConfig,
+      });
+
+      expect(
+        wrapper.find('[data-testid="retroactive-alert-badge"]').exists(),
+      ).toBe(shown);
+    },
+  );
 });

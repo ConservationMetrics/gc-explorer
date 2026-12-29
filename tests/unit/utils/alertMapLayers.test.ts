@@ -90,6 +90,30 @@ describe("alertMapLayers", () => {
         layerId: "previous-alerts-centroids",
       }),
       expect.objectContaining({
+        period: "retroactive",
+        kind: "point",
+        sourceId: "retroactive-alerts-point",
+        layerId: "retroactive-alerts-point",
+      }),
+      expect.objectContaining({
+        period: "retroactive",
+        kind: "polygon",
+        sourceId: "retroactive-alerts-polygon",
+        layerId: "retroactive-alerts-polygon",
+      }),
+      expect.objectContaining({
+        period: "retroactive",
+        kind: "linestring",
+        sourceId: "retroactive-alerts-linestring",
+        layerId: "retroactive-alerts-linestring",
+      }),
+      expect.objectContaining({
+        period: "retroactive",
+        kind: "centroids",
+        sourceId: "retroactive-alerts-centroids",
+        layerId: "retroactive-alerts-centroids",
+      }),
+      expect.objectContaining({
         period: "mostRecent",
         kind: "point",
         sourceId: "most-recent-alerts-point",

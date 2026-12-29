@@ -36,6 +36,7 @@ const baseProps: InstanceType<typeof AlertsDashboard>["$props"] = {
   alertsData: {
     mostRecentAlerts: { type: "FeatureCollection" as const, features: [] },
     previousAlerts: { type: "FeatureCollection" as const, features: [] },
+    retroactiveAlerts: { type: "FeatureCollection" as const, features: [] },
   },
   alertsStatistics: {
     territory: "",
@@ -999,6 +1000,38 @@ describe("AlertsDashboard component", () => {
     });
     await flushPromises();
     expect(mapboxMock.setFeatureState.mock.calls.length).toBe(callsBefore);
+  });
+
+  it("draws retroactive alerts in their own color, without a halo, and selects them", async () => {
+    const props = JSON.parse(JSON.stringify(baseProps));
+    props.alertsData.retroactiveAlerts.features.push({
+      id: "retroactive1",
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [0, 0] },
+      properties: { alertID: "RT_1", YYYYMM: "202401" },
+    });
+
+    mountComponent(props);
+    mapboxMock.fireLoad();
+    await flushPromises();
+
+    const clusters = mapboxMock.layers.find(
+      (layer) => layer.id === "retroactive-alerts-point-clusters",
+    );
+    expect(clusters?.paint).toMatchObject({ "circle-color": "#D946EF" });
+    expect(mapboxMock.layers.map((layer) => layer.id)).not.toContain(
+      "retroactive-alerts-point-halo",
+    );
+
+    mapboxMock.fireClick("retroactive-alerts-point", {
+      features: props.alertsData.retroactiveAlerts.features,
+      point: { x: 10, y: 10 },
+    });
+    await flushPromises();
+    expect(mapboxMock.setFeatureState).toHaveBeenCalledWith(
+      { source: "retroactive-alerts-point", id: "retroactive1" },
+      { selected: true },
+    );
   });
 
   it("adds 3D terrain when mapbox3d is true", async () => {

@@ -1,10 +1,20 @@
 import type { Feature } from "geojson";
 import type { Map as MapboxMap } from "mapbox-gl";
 
-export type AlertPeriod = "mostRecent" | "previous";
+export type AlertPeriod = "mostRecent" | "previous" | "retroactive";
 export type AlertRenderKind = "point" | "polygon" | "linestring" | "centroids";
 
-type AlertDataKey = "mostRecentAlerts" | "previousAlerts";
+type AlertDataKey = "mostRecentAlerts" | "previousAlerts" | "retroactiveAlerts";
+
+/**
+ * Marker, geometry, and legend color for each alert period. Avoid cyan, yellow,
+ * and blue here: they mark selected alerts, incident sources, and secondary data.
+ */
+export const alertPeriodColors: Record<AlertPeriod, string> = {
+  mostRecent: "#FF0000",
+  previous: "#FD8D3C",
+  retroactive: "#D946EF",
+};
 
 export type AlertMapLayer = {
   period: AlertPeriod;
@@ -42,6 +52,34 @@ export const alertMapLayers: readonly AlertMapLayer[] = [
     kind: "centroids",
     sourceId: "previous-alerts-centroids",
     layerId: "previous-alerts-centroids",
+  },
+  {
+    period: "retroactive",
+    alertsKey: "retroactiveAlerts",
+    kind: "point",
+    sourceId: "retroactive-alerts-point",
+    layerId: "retroactive-alerts-point",
+  },
+  {
+    period: "retroactive",
+    alertsKey: "retroactiveAlerts",
+    kind: "polygon",
+    sourceId: "retroactive-alerts-polygon",
+    layerId: "retroactive-alerts-polygon",
+  },
+  {
+    period: "retroactive",
+    alertsKey: "retroactiveAlerts",
+    kind: "linestring",
+    sourceId: "retroactive-alerts-linestring",
+    layerId: "retroactive-alerts-linestring",
+  },
+  {
+    period: "retroactive",
+    alertsKey: "retroactiveAlerts",
+    kind: "centroids",
+    sourceId: "retroactive-alerts-centroids",
+    layerId: "retroactive-alerts-centroids",
   },
   {
     period: "mostRecent",
@@ -138,6 +176,10 @@ export const getAlertMapLayer = (layerId: string) =>
     (alertMapLayer) =>
       alertMapLayer.layerId === layerId || alertMapLayer.sourceId === layerId,
   );
+
+/** Whether a map layer, including cluster and stroke sublayers, shows alerts. */
+export const isAlertMapLayerId = (layerId: string) =>
+  /^(most-recent|previous|retroactive)-alerts/.test(layerId);
 
 export const getAlertMapLayersForPeriod = (period: AlertPeriod) =>
   alertMapLayers.filter((alertMapLayer) => alertMapLayer.period === period);

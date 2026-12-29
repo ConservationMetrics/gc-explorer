@@ -57,6 +57,10 @@ test.describe("alerts dataset API", () => {
           type: "FeatureCollection",
           features: expect.any(Array),
         }),
+        retroactiveAlerts: expect.objectContaining({
+          type: "FeatureCollection",
+          features: expect.any(Array),
+        }),
       }),
     );
     expect(

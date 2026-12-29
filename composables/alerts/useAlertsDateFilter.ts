@@ -2,7 +2,11 @@ import { computed, nextTick, ref, type Ref, type ComputedRef } from "vue";
 import type mapboxgl from "mapbox-gl";
 import type { Feature } from "geojson";
 import type { AlertsData, AlertsStatistics } from "@/types";
-import { alertMapLayers, getAlertSourceFeatures } from "@/utils/alertMapLayers";
+import {
+  alertMapLayers,
+  getAlertSourceFeatures,
+  isAlertMapLayerId,
+} from "@/utils/alertMapLayers";
 import { filterAlertsStatisticsByDateRange } from "@/utils/alertsStatistics";
 
 /**
@@ -88,6 +92,10 @@ export function useAlertsDateFilter(
         ...alertsData.value.previousAlerts,
         features: filterFeatures(alertsData.value.previousAlerts.features),
       },
+      retroactiveAlerts: {
+        ...alertsData.value.retroactiveAlerts,
+        features: filterFeatures(alertsData.value.retroactiveAlerts.features),
+      },
     };
   });
 
@@ -150,8 +158,7 @@ export function useAlertsDateFilter(
       // Update layer filters for non-clustered features (still needed for unclustered points/centroids)
       map.value.getStyle().layers.forEach((layer) => {
         if (
-          (layer.id.startsWith("most-recent-alerts") ||
-            layer.id.startsWith("previous-alerts")) &&
+          isAlertMapLayerId(layer.id) &&
           // Don't apply filters to cluster layers - they don't have feature properties
           !layer.id.includes("-cluster")
         ) {

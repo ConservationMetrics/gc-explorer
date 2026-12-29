@@ -47,4 +47,27 @@ describe("MapLegend", () => {
     );
     wrapper.unmount();
   });
+
+  it("translates the retroactive alerts entry and marks it as clustered", async () => {
+    const wrapper = mount(MapLegend, {
+      props: {
+        mapLegendContent: [
+          {
+            id: "retroactive-alerts",
+            name: "Retroactive alerts",
+            type: "circle",
+            color: "#D946EF",
+            visible: true,
+          },
+        ],
+      },
+      global: { mocks: { $t: (key: string) => key } },
+    });
+    await wrapper.get('[data-testid="map-legend-toggle"]').trigger("click");
+
+    const label = wrapper.get('label[for="retroactive-alerts"]');
+    expect(label.text()).toContain("retroactiveAlerts");
+    expect(label.find(".hash-mark").exists()).toBe(true);
+    wrapper.unmount();
+  });
 });

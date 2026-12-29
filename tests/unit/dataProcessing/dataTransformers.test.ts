@@ -143,4 +143,33 @@ describe("prepareMinimalAlertEntries", () => {
 
     expect(result.mostRecentAlerts[0].alertID).toBe(alertsData[0].alert_id);
   });
+
+  it("groups RT_ alerts as retroactive, whichever month they belong to", () => {
+    const [latest, , previous] = alertsData;
+    const result = prepareMinimalAlertEntries([
+      ...alertsData,
+      { ...latest, _id: "rt-latest", alert_id: "RT_1" },
+      { ...previous, _id: "rt-previous", alert_id: "RT_2" },
+    ]);
+
+    expect(result.retroactiveAlerts.map((entry) => entry.alertID)).toEqual([
+      "RT_1",
+      "RT_2",
+    ]);
+    expect(result.mostRecentAlerts).toHaveLength(2);
+    expect(result.previousAlerts).toHaveLength(1);
+  });
+
+  it("never treats Global Forest Watch alerts as retroactive", () => {
+    const result = prepareMinimalAlertEntries([
+      {
+        ...alertsData[0],
+        alert_id: "RT_1",
+        data_source: "Global Forest Watch",
+      },
+    ]);
+
+    expect(result.retroactiveAlerts).toEqual([]);
+    expect(result.mostRecentAlerts).toHaveLength(1);
+  });
 });
