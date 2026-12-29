@@ -16,9 +16,11 @@ import {
 } from "@/utils/incidentHelpers";
 import {
   alertMapLayers,
+  alertPeriodColors,
   clusteredAlertMapLayers,
   getAlertMapLayer,
   getAlertMapLayersForPeriod,
+  isAlertMapLayerId,
 } from "@/utils/alertMapLayers";
 /**
  * Small in-memory cache to avoid refetching incident details repeatedly.
@@ -1087,7 +1089,7 @@ const SOURCE_ID_KEYS = ['alertID', '_id', 'source_id', 'sourceId'] as const;
    * Determines source table from layer ID and route params, extracts source ID from feature properties
    *
    * Source table determination logic:
-   * - For alert layers (containing "most-recent-alerts" or "previous-alerts"): Uses the primary dataset; feature_type "alert".
+   * - For alert layers (most recent, previous, or retroactive): Uses the primary dataset; feature_type "alert".
    * - For secondary layers (layerId.startsWith("secondary-data")): Uses the secondary dataset; feature_type "secondary".
    *
    * Source ID extraction:
@@ -1106,10 +1108,7 @@ const SOURCE_ID_KEYS = ['alertID', '_id', 'source_id', 'sourceId'] as const;
 
     const tableName = getCurrentAlertsTable();
 
-    if (
-      layerId.includes("most-recent-alerts") ||
-      layerId.includes("previous-alerts")
-    ) {
+    if (isAlertMapLayerId(layerId)) {
       sourceTable = tableName || "";
       featureType = "alert";
     } else if (layerId.startsWith("secondary-data")) {
@@ -1317,7 +1316,7 @@ const SOURCE_ID_KEYS = ['alertID', '_id', 'source_id', 'sourceId'] as const;
       ({ period, sourceId }) => ({
         clustersLayer: `${sourceId}-clusters`,
         source: sourceId,
-        color: period === "mostRecent" ? "#FF0000" : "#FD8D3C",
+        color: alertPeriodColors[period],
       }),
     );
 

@@ -141,7 +141,9 @@ watch(
                   ? $t("mostRecentAlerts")
                   : item.name === "Previous alerts"
                     ? $t("previousAlerts")
-                    : item.name
+                    : item.name === "Retroactive alerts"
+                      ? $t("retroactiveAlerts")
+                      : item.name
               }}
             </span>
           </label>

@@ -8,6 +8,7 @@ import { length } from "@turf/length";
 import type { Feature } from "geojson";
 import type { AlertsData } from "@/types";
 import {
+  alertPeriodColors,
   clusteredAlertMapLayers,
   getAlertGeometryRenderKind,
   getAlertMapLayer,
@@ -111,7 +112,7 @@ export function useFeatureSelection(
       ({ period, sourceId }) => ({
         clustersLayer: `${sourceId}-clusters`,
         source: sourceId,
-        color: period === "mostRecent" ? "#FF0000" : "#FD8D3C",
+        color: alertPeriodColors[period],
       }),
     );
 

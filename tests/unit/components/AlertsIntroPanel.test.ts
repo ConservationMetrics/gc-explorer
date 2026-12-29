@@ -103,6 +103,7 @@ describe("AlertsIntroPanel", () => {
         dataForAlertsIntroPanel: {
           mostRecentAlerts: { type: "FeatureCollection", features: [] },
           previousAlerts: { type: "FeatureCollection", features: [] },
+          retroactiveAlerts: { type: "FeatureCollection", features: [] },
         },
       },
       global: {
@@ -168,4 +169,45 @@ describe("AlertsIntroPanel", () => {
       true,
     );
   });
+
+  it.each([
+    [0, false],
+    [1, true],
+  ])(
+    "explains the retroactive color only when there are such alerts (%i)",
+    (count, shown) => {
+      const wrapper = mount(AlertsIntroPanel, {
+        props: {
+          alertsStatistics: { ...alertsStatistics, alertsTotal: 1 },
+          dataForAlertsIntroPanel: {
+            mostRecentAlerts: { type: "FeatureCollection", features: [] },
+            previousAlerts: { type: "FeatureCollection", features: [] },
+            retroactiveAlerts: {
+              type: "FeatureCollection",
+              features: Array.from({ length: count }, () => ({
+                type: "Feature" as const,
+                geometry: { type: "Point" as const, coordinates: [0, 0] },
+                properties: { alertID: "RT_1" },
+              })),
+            },
+          },
+        },
+        global: {
+          mocks: {
+            $t: (key: string) => key,
+            $n: (n: number) => String(n),
+          },
+          stubs: {
+            AdminConfigGear: true,
+            AlertsSlider: true,
+            AlertsChart: true,
+          },
+        },
+      });
+
+      expect(
+        wrapper.find('[data-testid="retroactive-alerts-key"]').exists(),
+      ).toBe(shown);
+    },
+  );
 });

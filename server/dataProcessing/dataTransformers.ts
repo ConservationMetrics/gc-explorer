@@ -12,6 +12,7 @@ import {
   tryParseDataEntryGeoCoordinates,
 } from "@/utils/geoUtils";
 import { formatDateOnly, formatLocaleDate } from "@/utils/dateUtils";
+import { isRetroactiveAlert } from "@/utils/retroactiveAlerts";
 import type {
   AlertsMetadata,
   AlertsPerMonth,
@@ -22,18 +23,19 @@ import type {
 } from "@/types";
 
 /**
- * Splits raw alert data into most-recent and previous buckets, retaining
+ * Splits raw alert data into most-recent, previous, and retroactive buckets, retaining
  * only the fields needed for map and other components (like `AlertsSlider.vue`)
  * rendering: _id, alertID, YYYYMM, geographicCentroid, and geometry (g__*).
  *
  * @param {DataEntry[]} data - Raw alert rows from the database.
- * @returns {{ mostRecentAlerts: DataEntry[], previousAlerts: DataEntry[] }}
+ * @returns {{ mostRecentAlerts: DataEntry[], previousAlerts: DataEntry[], retroactiveAlerts: DataEntry[] }}
  */
 const prepareMinimalAlertEntries = (
   data: DataEntry[],
 ): {
   mostRecentAlerts: DataEntry[];
   previousAlerts: DataEntry[];
+  retroactiveAlerts: DataEntry[];
 } => {
   let latestProprietaryDate = new Date(0);
   let latestProprietaryMonthStr = "";
@@ -106,13 +108,16 @@ const prepareMinimalAlertEntries = (
 
   const mostRecentAlerts: DataEntry[] = [];
   const previousAlerts: DataEntry[] = [];
+  const retroactiveAlerts: DataEntry[] = [];
 
   proprietaryAlertData.forEach(({ item, parsedCoords }) => {
     const formattedMonth =
       item.month_detec.length === 1 ? `0${item.month_detec}` : item.month_detec;
     const monthYearStr = `${formattedMonth}-${item.year_detec}`;
 
-    if (monthYearStr === latestProprietaryMonthStr) {
+    if (isRetroactiveAlert(item.alert_id, item.data_source)) {
+      retroactiveAlerts.push(toMinimalEntry(item, parsedCoords));
+    } else if (monthYearStr === latestProprietaryMonthStr) {
       mostRecentAlerts.push(toMinimalEntry(item, parsedCoords));
     } else {
       previousAlerts.push(toMinimalEntry(item, parsedCoords));
@@ -128,7 +133,7 @@ const prepareMinimalAlertEntries = (
     }
   });
 
-  return { mostRecentAlerts, previousAlerts };
+  return { mostRecentAlerts, previousAlerts, retroactiveAlerts };
 };
 
 /**

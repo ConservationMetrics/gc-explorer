@@ -8,11 +8,14 @@ import {
 } from "lucide-vue-next";
 
 import AlertTooltip from "@/components/alerts/AlertTooltip.vue";
+import Tooltip from "@/components/shared/Tooltip.vue";
 import MediaFile from "@/components/shared/media/MediaFile.vue";
 import MediaImageComparisonModal from "@/components/shared/media/MediaImageComparisonModal.vue";
 import Minimap from "@/components/shared/map/Minimap.vue";
 import { formatDisplayName } from "@/utils";
 import { alertFieldTooltipKey } from "@/utils/alertFieldTooltips";
+import { alertPeriodColors } from "@/utils/alertMapLayers";
+import { isRetroactiveAlert } from "@/utils/retroactiveAlerts";
 
 import type { AllowedFileExtensions, DataEntry } from "@/types";
 
@@ -85,6 +88,12 @@ const showAlertFieldTooltip = (key: string, value: string): boolean =>
     dataProvider: props.feature.dataProvider,
     value,
   }) !== undefined;
+
+const showRetroactiveBadge = computed(
+  () =>
+    props.isAlert === true &&
+    isRetroactiveAlert(props.feature.alertID, props.feature.dataProvider),
+);
 
 const isCoordinateField = (key: string): boolean =>
   key === "geocoordinates" || key === "geographicCentroid";
@@ -239,6 +248,26 @@ const closeComparisonModal = () => {
 <template>
   <div class="space-y-6" data-testid="gallery-detail-metadata-fields">
     <div class="space-y-4">
+      <div
+        v-if="showRetroactiveBadge"
+        class="flex items-center gap-1.5"
+        data-testid="retroactive-alert-badge"
+      >
+        <span
+          class="inline-flex items-center gap-2 rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-semibold text-fuchsia-800"
+        >
+          <span
+            class="h-2.5 w-2.5 rounded-full"
+            :style="{ backgroundColor: alertPeriodColors.retroactive }"
+            aria-hidden="true"
+          ></span>
+          {{ $t("retroactiveAlert") }}
+        </span>
+        <Tooltip
+          :content="$t('retroactiveAlertDescription')"
+          test-id="retroactive-alert-tooltip"
+        />
+      </div>
       <div
         v-if="showMedia && mediaBasePath && filePaths.length > 0"
         :class="{ 'grid grid-cols-2 gap-6': isAlert }"

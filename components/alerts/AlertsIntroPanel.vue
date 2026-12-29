@@ -23,6 +23,10 @@ const emit = defineEmits(["dateRangeChanged", "clear-filters"]);
 const showDownloads = computed(
   () => Boolean(props.showSlider) && Boolean(props.dataForAlertsIntroPanel),
 );
+
+const hasRetroactiveAlerts = computed(() =>
+  Boolean(props.dataForAlertsIntroPanel?.retroactiveAlerts.features.length),
+);
 </script>
 
 <template>
@@ -65,6 +69,14 @@ const showDownloads = computed(
             {{ $t("andPreviousAlertsShownIn") }}
             <span class="text-orange-500 font-bold">{{ $t("orange") }}</span
             >.
+            <span
+              v-if="hasRetroactiveAlerts"
+              data-testid="retroactive-alerts-key"
+            >
+              {{ $t("retroactiveAlertsShownIn") }}
+              <span class="text-fuchsia-500 font-bold">{{ $t("magenta") }}</span
+              >.
+            </span>
           </p>
           <p class="italic">{{ $t("clickOnAlertsForMoreInfo") }}.</p>
         </div>

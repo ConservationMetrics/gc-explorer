@@ -43,7 +43,9 @@ export const useSecondaryDatasetLayer = (
     const before = current
       .getStyle()
       ?.layers?.find((layer) =>
-        /^(data-layer|most-recent-alerts|previous-alerts)/.test(layer.id),
+        /^(data-layer|(most-recent|previous|retroactive)-alerts)/.test(
+          layer.id,
+        ),
       )?.id;
     secondaryMapLayers().forEach((layer) => {
       if (!current.getLayer(layer.id)) current.addLayer(layer, before);

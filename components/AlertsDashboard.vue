@@ -57,10 +57,13 @@ import {
 } from "@/utils/dataTransformers";
 import {
   alertMapLayers,
+  alertPeriodColors,
   getAlertGeometryRenderKind,
   getAlertSourceFeatures,
   isPolygonal,
   setAlertMapLayerGroupVisibility,
+  isAlertMapLayerId,
+  type AlertPeriod,
 } from "@/utils/alertMapLayers";
 import { parsePhotosFromRecord } from "@/utils/mediaHelpers";
 
@@ -337,20 +340,16 @@ const selectInitialAlertFeature = (alertId: string) => {
   const allFeatures = [
     ...props.alertsData.mostRecentAlerts.features,
     ...props.alertsData.previousAlerts.features,
+    ...props.alertsData.retroactiveAlerts.features,
   ];
   const feature = allFeatures.find((f) => f.properties?.alertID === alertId);
 
   if (feature?.properties) {
-    // Check if feature exists in recent layer
-    const isInRecentLayer = props.alertsData.mostRecentAlerts.features.some(
-      (f) => f.properties?.alertID === feature.properties?.alertID,
-    );
-
     const renderKind = getAlertGeometryRenderKind(feature);
     const alertMapLayer = alertMapLayers.find(
       (layer) =>
-        layer.period === (isInRecentLayer ? "mostRecent" : "previous") &&
-        layer.kind === renderKind,
+        layer.kind === renderKind &&
+        props.alertsData[layer.alertsKey].features.includes(feature),
     );
     if (!alertMapLayer) return;
 
@@ -661,7 +660,7 @@ const handleAdditionalLayerMultiSelect = (e: MapMouseEvent) => {
 };
 
 /**
- * Adds alert data to the map by creating GeoJSON sources and layers for recent and previous alerts.
+ * Adds alert data to the map by creating GeoJSON sources and layers for recent, previous, and retroactive alerts.
  * It checks for Polygon, MultiPolygon and LineString features and adds them to the map with appropriate styles.
  * Event listeners are added for user interactions with the alert features.
  */
@@ -1036,7 +1035,7 @@ const addAlertsData = async () => {
 
   await Promise.all(
     alertMapLayers.map(({ alertsKey, kind, period, sourceId }) => {
-      const color = period === "mostRecent" ? "#FF0000" : "#FD8D3C";
+      const color = alertPeriodColors[period];
       const sourceFeatures = getAlertSourceFeatures(
         geoJsonSource[alertsKey].features,
         kind,
@@ -1059,10 +1058,9 @@ const addAlertsData = async () => {
   // Add event listeners only after all layers have loaded
   map.value.getStyle().layers.forEach((layer: Layer) => {
     if (
-      (layer.id.startsWith("most-recent-alerts") &&
-        !layer.id.includes("stroke") &&
-        !layer.id.includes("halo")) ||
-      (layer.id.startsWith("previous-alerts") && !layer.id.includes("stroke"))
+      isAlertMapLayerId(layer.id) &&
+      !layer.id.includes("stroke") &&
+      !layer.id.includes("halo")
     ) {
       map.value.on(
         "click",
@@ -1112,7 +1110,7 @@ const addAlertsData = async () => {
     }
   });
 
-  // Check mostRecentAlerts and previousAlerts for LineString features
+  // Check every alert group for LineString features
   // If found, set hasLineStrings state to true to activate methods
   // relevant to lineStrings
   hasLineStrings.value =
@@ -1120,6 +1118,9 @@ const addAlertsData = async () => {
       (feature) => feature.geometry.type === "LineString",
     ) ||
     geoJsonSource.previousAlerts.features.some(
+      (feature) => feature.geometry.type === "LineString",
+    ) ||
+    geoJsonSource.retroactiveAlerts.features.some(
       (feature) => feature.geometry.type === "LineString",
     );
 
@@ -1129,7 +1130,7 @@ const addAlertsData = async () => {
     map.value.on("click", handleBufferClick);
   }
 
-  // Check mostRecentAlerts and previousAlerts for Point features
+  // Check every alert group for Point features
   // If found, set hasPoints state to true to activate methods
   // relevant to points
   hasPoints.value =
@@ -1137,6 +1138,9 @@ const addAlertsData = async () => {
       (feature) => feature.geometry.type === "Point",
     ) ||
     geoJsonSource.previousAlerts.features.some(
+      (feature) => feature.geometry.type === "Point",
+    ) ||
+    geoJsonSource.retroactiveAlerts.features.some(
       (feature) => feature.geometry.type === "Point",
     );
 
@@ -1204,9 +1208,19 @@ const isOnlyLineStringData = () => {
   const allFeatures = [
     ...props.alertsData.mostRecentAlerts.features,
     ...props.alertsData.previousAlerts.features,
+    ...props.alertsData.retroactiveAlerts.features,
   ];
   return allFeatures.every((feature) => feature.geometry.type === "LineString");
 };
+
+/** LineString alert layers currently on the map. Empty groups have no layer. */
+const getLineStringLayerIds = () =>
+  alertMapLayers
+    .filter(
+      ({ kind, layerId }) =>
+        kind === "linestring" && map.value.getLayer(layerId),
+    )
+    .map(({ layerId }) => layerId);
 
 /**
  * Handles click events on the map to select features within a buffer
@@ -1214,12 +1228,9 @@ const isOnlyLineStringData = () => {
  */
 const handleBufferClick = (e: MapMouseEvent) => {
   const directHitLayers = [
-    "most-recent-alerts-point",
-    "previous-alerts-point",
-    "most-recent-alerts-polygon",
-    "previous-alerts-polygon",
-    "most-recent-alerts-centroids",
-    "previous-alerts-centroids",
+    ...alertMapLayers
+      .filter(({ kind }) => kind !== "linestring")
+      .map(({ layerId }) => layerId),
     ...SECONDARY_INTERACTIVE_LAYER_IDS,
   ].filter((layerId) => map.value.getLayer(layerId));
 
@@ -1240,7 +1251,7 @@ const handleBufferClick = (e: MapMouseEvent) => {
   ];
 
   const features = map.value.queryRenderedFeatures(bbox, {
-    layers: ["most-recent-alerts-linestring", "previous-alerts-linestring"],
+    layers: getLineStringLayerIds(),
   });
 
   if (features.length > 0) {
@@ -1267,10 +1278,7 @@ const handleBufferMouseEvent = (e: MapMouseEvent) => {
     [e.point.x + pixelBuffer, e.point.y + pixelBuffer],
   ];
 
-  const layersToQuery = [
-    "most-recent-alerts-linestring",
-    "previous-alerts-linestring",
-  ].filter((layerId) => map.value.getLayer(layerId));
+  const layersToQuery = getLineStringLayerIds();
 
   if (layersToQuery.length > 0) {
     const features = map.value.queryRenderedFeatures(bbox, {
@@ -1330,7 +1338,7 @@ const prepareMapLegendContent = () => {
         id: "most-recent-alerts",
         name: "Most recent alerts",
         type: "circle",
-        color: "#FF0000",
+        color: alertPeriodColors.mostRecent,
         visible: true,
       });
     }
@@ -1341,7 +1349,18 @@ const prepareMapLegendContent = () => {
         id: "previous-alerts",
         name: "Previous alerts",
         type: "circle",
-        color: "#FD8D3C",
+        color: alertPeriodColors.previous,
+        visible: true,
+      });
+    }
+
+    // Add retroactive alerts as a single grouped entry
+    if (props.alertsData.retroactiveAlerts.features.length > 0) {
+      legendItems.push({
+        id: "retroactive-alerts",
+        name: "Retroactive alerts",
+        type: "circle",
+        color: alertPeriodColors.retroactive,
         visible: true,
       });
     }
@@ -1370,6 +1389,12 @@ const prepareMapLegendContent = () => {
   });
 };
 
+const alertPeriodByLegendId: Record<string, AlertPeriod | undefined> = {
+  "most-recent-alerts": "mostRecent",
+  "previous-alerts": "previous",
+  "retroactive-alerts": "retroactive",
+};
+
 /**
  * Toggles the visibility of a map layer or all related layers for alert groups.
  * For alert layers, toggles all geometry types and symbol layers together.
@@ -1378,9 +1403,9 @@ const toggleLayerVisibility = (item: MapLegendItem) => {
   const visibility = item.visible ? "visible" : "none";
 
   // Handle alert group layers - toggle all related layers
-  if (item.id === "most-recent-alerts" || item.id === "previous-alerts") {
-    const period = item.id === "most-recent-alerts" ? "mostRecent" : "previous";
-    setAlertMapLayerGroupVisibility(map.value, period, visibility);
+  const alertPeriod = alertPeriodByLegendId[item.id];
+  if (alertPeriod) {
+    setAlertMapLayerGroupVisibility(map.value, alertPeriod, visibility);
   } else if (item.id === "secondary-data") {
     secondaryLayer.setVisible(item.visible);
   } else {
