@@ -1,4 +1,11 @@
-import { brotliCompressSync, gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { brotliCompress, constants, gzip } from "node:zlib";
+
+const brotliCompressAsync = promisify(brotliCompress);
+const gzipAsync = promisify(gzip);
+
+// Node defaults to quality 11, which takes seconds on multi-megabyte map data.
+const BROTLI_QUALITY = 4;
 
 /**
  * Nitro plugin that enables brotli/gzip compression for text-like responses.
@@ -42,12 +49,17 @@ export default defineNitroPlugin((nitro) => {
     }
 
     if (acceptEncoding.includes("br")) {
-      response.body = brotliCompressSync(body);
+      response.body = await brotliCompressAsync(body, {
+        params: {
+          [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY,
+          [constants.BROTLI_PARAM_SIZE_HINT]: body.length,
+        },
+      });
       setResponseHeader(event, "content-encoding", "br");
       setResponseHeader(event, "vary", "Accept-Encoding");
       removeResponseHeader(event, "content-length");
     } else if (acceptEncoding.includes("gzip")) {
-      response.body = gzipSync(body);
+      response.body = await gzipAsync(body);
       setResponseHeader(event, "content-encoding", "gzip");
       setResponseHeader(event, "vary", "Accept-Encoding");
       removeResponseHeader(event, "content-length");
